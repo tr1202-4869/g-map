@@ -118,8 +118,8 @@ vec3 mat2x(vec3 a,vec3 n,float L){float md=smoothstep(90.,25.,L);vec2 u=vU;if(vM
  if(vM>80.5&&vM<81.5){float y=vP.y/.155,f=fract(y),w=fwidth(y),j=1.-smoothstep(.05,.10+w,min(f,1.-f)),k=smoothstep(40.,8.,L);vec3 z=texture(uNoise,u/vec2(3.7,2.1)).rgb;a*=(.93+.12*z.r)*mix(1.,.97+.05*hs(vec2(floor(y),floor(u.x/3.))),k);a*=mix(1.,.965+.07*texture(uNoise,u/vec2(.31,.05)).g,k);a*=1.-smoothstep(.55,.72,z.g)*.10*smoothstep(3.,.0,vP.y);return a*mix(.955,mix(1.,.87,j),k);}
  if(vM>81.5&&vM<82.5){vec2 g=vec2(vP.x*.98294-vP.z*.18395,vP.x*.18395+vP.z*.98294);vec2 q=g/vec2(.30,.15);q+=vec2(.025*sin(g.y*84.),.05*sin(g.x*63.));q.x+=.5*mod(floor(q.y),2.);vec2 i=floor(q),f=fract(q),e=min(f,1.-f)*vec2(2.,1.);float h=hs(i+3.),h2=hs(i+17.),k=smoothstep(34.,7.,L),J=1.-smoothstep(.03,.09+2.*fwidth(q.y),min(e.x,e.y));vec3 z=texture(uNoise,vP.xz/3.9).rgb,y=texture(uNoise,vP.xz/.33).rgb;
   vec3 b=h<.42?mix(vec3(.105,.080,.082),vec3(.150,.105,.105),h2):mix(vec3(.200,.082,.082),vec3(.262,.118,.110),h2);b=mix(vec3(.165,.090,.090),b,k)*(.66+.42*z.r+.24*y.g);return mix(b,vec3(.060,.045,.044),J*k*.6);}
- if(vM>100.5&&vM<101.5){vec2 g=vec2(vP.x*.98229-vP.z*.18738,vP.x*.18738+vP.z*.98229);vec2 q=g/vec2(.125,.25);q.x+=.048*sin(g.y*50.27)+.012*sin(g.y*100.5);q.y+=.5*mod(floor(q.x),2.)+.03*sin(g.x*50.27);vec2 i=floor(q),f=fract(q),e=min(f,1.-f)*vec2(1.,2.);float h=hs(i+3.),h2=hs(i+17.),k=smoothstep(46.,10.,L),J=1.-smoothstep(.03,.075+1.6*fwidth(q.x),min(e.x,e.y));vec3 z=texture(uNoise,vP.xz/4.3).rgb,y=texture(uNoise,vP.xz/.31).rgb;
-  vec3 b=h<.56?mix(vec3(.172,.115,.134),vec3(.222,.158,.178),h2):h<.84?mix(vec3(.150,.140,.136),vec3(.205,.194,.184),h2):mix(vec3(.225,.172,.180),vec3(.285,.232,.238),h2);b*=h>=.56&&h<.84?vec3(1.20,1.26,1.31):vec3(1.22,1.31,1.27);b=mix(vec3(.36,.345,.35),b,.12+.82*k)*(.69+.34*z.r+.20*y.g);if(vM>101.2)b=mix(vec3(.27,.29,.285),vec3(.36,.375,.36),h2)*(.75+.3*z.r+.2*y.g);return mix(b,vec3(.052,.043,.046),J*(.12+.88*k)*.56);}
+ if(vM>100.5&&vM<101.5){vec2 g=vec2(vP.x*.98229-vP.z*.18738,vP.x*.18738+vP.z*.98229);vec2 q=g/vec2(.118,.236);q.x+=.048*sin(g.y*50.27)+.012*sin(g.y*100.5);q.y+=.5*mod(floor(q.x),2.)+.03*sin(g.x*50.27);vec2 i=floor(q),f=fract(q),e=min(f,1.-f)*vec2(1.,2.);float h=hs(i+3.),h2=hs(i+17.),k=smoothstep(46.,10.,L),J=1.-smoothstep(.03,.075+1.6*fwidth(q.x),min(e.x,e.y));vec3 z=texture(uNoise,vP.xz/4.3).rgb,y=texture(uNoise,vP.xz/.31).rgb;
+  float q1=vM<100.9?.44:.66,q2=vM<100.9?.80:.93;vec3 b=h<q1?mix(vec3(.150,.084,.104),vec3(.215,.124,.146),h2):h<q2?mix(vec3(.128,.108,.106),vec3(.182,.156,.150),h2):mix(vec3(.205,.144,.152),vec3(.245,.182,.186),h2);b=mix(vec3(.36,.345,.35),b,.12+.82*k)*(.69+.34*z.r+.20*y.g);if(vM<100.9&&h>.44)b*=h2>.5?vec3(1.16,1.15,1.02):vec3(1.0,.95,1.10);if(vM>101.2)b=mix(vec3(.27,.29,.285),vec3(.36,.375,.36),h2)*(.75+.3*z.r+.2*y.g);return mix(b,vec3(.052,.043,.046),J*(.12+.88*k)*.56);}
  if(vM>101.5&&vM<102.5){if(abs(n.y)>.6)return a*(.62+.2*texture(uNoise,vP.xz/.9).r);float s=dot(vP.xz,normalize(vec2(-n.z,n.x)+1e-4)),e=fract(s/.17),k=smoothstep(60.,16.,L),g=texture(uNoise,vec2(s/2.9,vP.y/6.)).r*.6+texture(uNoise,vec2(s/.7,vP.y/2.1)).g*.4;a*=mix(vec3(1.03),vec3(.90,.88,.84),smoothstep(.42,.66,g));return a*mix(.93,.74+.32*smoothstep(.0,.30,min(e,1.-e)),k);}
  if(vM>82.5&&vM<83.5){if(n.y>.6)return a*(.8+.3*texture(uNoise,vP.xz/.9).r);vec2 q=u/vec2(.105,.125);float k=smoothstep(28.,6.,L);vec2 f=min(fract(q),1.-fract(q)),fw=fwidth(q);float J=max(.62*(1.-smoothstep(.03,.07+fw.x,f.x)),1.-smoothstep(.05,.10+fw.y,f.y));a*=(.90+.14*hs(floor(q)))*(.88+.2*texture(uNoise,u/1.9).r);return mix(a*.93,mix(a,vec3(.10,.10,.098),J*.8),k);}
  if(vM>84.5&&vM<85.5){float q=vU.x/.15,k=smoothstep(45.,10.,L),v=.5+.5*sin(q*6.2832);vec3 z=texture(uNoise,u/vec2(2.3,3.1)).rgb,w=texture(uNoise,vec2(u.x/.23,u.y/2.6)).rgb;a*=(.90+.16*z.r)*mix(.93,.70+.36*smoothstep(.05,.8,v),k);return a*mix(1.,.80+.24*w.g,smoothstep(.35,.7,z.g)*.8);}
@@ -254,7 +254,7 @@ void main(){vec3 n=normalize(vN);vec3 V=normalize(uCam-vP);bool bk=dot(n,V)<0.;i
 // 室内 (箱のインスタンス) iA=xyz+向き iS=寸法+材質+32*階 iC=色+かたむき
 SH.room=[`layout(location=0)in vec3 aP;layout(location=1)in vec3 aN;layout(location=5)in vec4 iA;layout(location=6)in vec4 iS;layout(location=7)in vec4 iC;
 out vec3 vP,vN,vC,vQ;flat out vec3 vS,vO;flat out int vM;void main(){float c=cos(iA.w),s=sin(iA.w);vec3 p=aP*iS.xyz;p.y+=aP.x*iC.w;vec3 n=aN;if(iC.w!=0.&&abs(aN.y)>.5)n=normalize(vec3(-iC.w/iS.x*aN.y,aN.y,0.));
- vP=vec3(c*p.x+s*p.z,p.y,-s*p.x+c*p.z)+iA.xyz;vN=vec3(c*n.x+s*n.z,n.y,-s*n.x+c*n.z);vO=aN;vC=iC.rgb;vQ=aP+vec3(.5,0.,.5);vS=iS.xyz;vM=int(iS.w+.5)&31;gl_Position=uVP*vec4(vP,1.);}`,
+ vP=vec3(c*p.x+s*p.z,p.y,-s*p.x+c*p.z)+iA.xyz;vN=vec3(c*n.x+s*n.z,n.y,-s*n.x+c*n.z);vO=aN;vC=iC.rgb;vQ=aP+vec3(.5,0.,.5);vS=iS.xyz;vM=int(iS.w+.5)&31;gl_Position=(RB>>vM&1)==RG?uVP*vec4(vP,1.):vec4(2.,2.,2.,1.);}`,
 LIT+IND+`in vec3 vP,vN,vC,vQ;flat in vec3 vS,vO;flat in int vM;
 vec4 nz(vec2 p){return texture(uNoise,p);}
 float h1(vec2 p){return textureLod(uNoise,(floor(p)+.5)/256.,0.).b;}
@@ -330,12 +330,37 @@ void main(){vec3 n=normalize(vN),V=normalize(uCam-vP);float L=length(uCam-vP);ve
  else if(m==29){a*=.80+.22*h1(q/.014)+.16*nz(q/.8).r;}
  vec3 c;if(m==15){float ao=.8;if(a.r>3.){a-=4.;vec2 t=q/.1;float h=h1(t+1.),g=h1(t+31.),md=smoothstep(1.,.35,max(fwidth(t.x),fwidth(t.y)));vec3 k=h<.60?a:h<.76?a*vec3(.63,.65,.68):a*vec3(.77,.79,.82);a=mix(a*.88,k*(.9+.2*g),md)*(1.-.30*max(ln1(t.x,.03),ln1(t.y,.03)));ao=mix(.42,.8,smoothstep(.3,1.,vQ.z));}/* 屋根の下の道 */float sh=shadowAt(vP,n);c=lit(a,n,vP,sh,ao)*(ao<.79?ao/.8:1.);}else c=indoor(a,n,vP)+add;
  o=fin(fog(c,vP),1.);}`];
-SH.solid=[`layout(location=0)in vec3 aP;layout(location=1)in vec3 aN;layout(location=2)in vec2 aU;layout(location=3)in vec3 aC;layout(location=4)in float aM;
-out vec3 vP,vN,vC;out vec2 vU;flat out float vM;void main(){vP=aP;vN=aN;vC=aC;vU=aU;vM=aM;if(aM>35.5&&aM<36.5){/* 細い線: 遠くで点々にならない太さにする */float w=clamp(length(uCam-aP)*.0011-.02,0.,.055);vP+=(vec3(aN.z,0.,-aN.x)*-1.*aU.x+vec3(0.,1.,0.)*aU.y)*w;vM=5.;}gl_Position=uVP*vec4(vP,1.);}`,SOLID_FS];
+// 材質(vM)の組ごとに、使わない枝を切り落とした小さなシェーダーを作る。大きな1つのままだと、Windows の Chrome で組み立てが終わらず3Dが止まる
+// MG: 組の境目。n番の組は MG[n-1] 以上 MG[n] 未満 (0番だけ 32 と 36 もふくむ)。材質を足す時は、組ごとの大きさを test/shsize.js で見る
+const MG=[11.5,33.5,49.5,66.5,82.5,1e9],mgOf=v=>!(v>=11.5)||v>31.5&&v<32.5||v>35.5&&v<36.5?0:MG.findIndex(e=>v<e);
+function cutSh(src,all){
+ const s=src.replace(/\/\*[\s\S]*?\*\//g,'').replace(/\/\/.*$/gm,''),need={main:new Set(all)};let i=0;
+ const ws=()=>{while(/\s/.test(s[i]))i++},skip=(a,b)=>{let d=0;do{if(s[i]==a)d++;else if(s[i]==b)d--;i++}while(d&&i<s.length)};
+ const split=(c,op)=>{const o=[];let d=0,j=0;for(let k=0;k<c.length;k++){if(c[k]=='(')d++;else if(c[k]==')')d--;else if(!d&&c.startsWith(op,k)){o.push(c.slice(j,k));j=k+=2}}o.push(c.slice(j));return o};
+ const one=/^\s*vM\s*(<|>|==)\s*([\d.]+)\s*$/,P=[];
+ // 条件を見て、材質を [成り立つかもしれない, 成り立たないかもしれない] に分ける
+ const part=(c,V)=>{const T=split(c,'||').map(t=>split(t,'&&').map(q=>{const m=one.exec(q);return m?m[1]=='<'?v=>v<+m[2]:m[1]=='>'?v=>v>+m[2]:v=>v==+m[2]:null})),Y=[],N=[];for(const v of V){let y=0;for(const t of T){let k=2;for(const f of t)k=Math.min(k,f?f(v)?2:0:1);y=Math.max(y,k)}if(y)Y.push(v);if(y<2)N.push(v)}return[Y,N]};
+ const use=(x,V)=>{for(const p of P)if(p.n&&p.re.test(x)){const q=need[p.n]=need[p.n]||new Set();for(const v of V)q.add(v)}return x};
+ // 1つの文を読む。V はここへ来る材質。返すのは [文, このあとへ進む材質]
+ const stmt=V=>{ws();if(s[i]=='#'){const j=i;i=s.indexOf('\n',i)+1;return[V.length?'\n'+s.slice(j,i):'',V]}if(s[i]=='{'){i++;const r=body(V);i++;return[V.length?'{'+r[0]+'}':'',r[1]]}
+  if(/^if\s*\(/.test(s.slice(i,i+4))){const j=i=s.indexOf('(',i);skip('(',')');const c=s.slice(j+1,i-1),[Y,N]=part(c,V),a=stmt(Y);const k=i;ws();let e=['',N];if(/^else\b/.test(s.slice(i,i+5))){i+=4;e=stmt(N)}else i=k;
+   if(!Y.length)return e;if(!N.length)return a;use(c,V);return['if('+c+')'+(a[0]||'{}')+(e[0]?'else '+e[0]:''),V.filter(v=>a[1].includes(v)||e[1].includes(v))]}
+  if(/^for\s*\(/.test(s.slice(i,i+5))){const j=i=s.indexOf('(',i);skip('(',')');const h=s.slice(j,i),a=stmt(V);return V.length?['for'+use(h,V)+a[0],V]:['',V]}
+  const j=i;let d=0;while(d||s[i]!=';'){if(s[i]=='('||s[i]=='{')d++;else if(s[i]==')'||s[i]=='}')d--;i++}i++;if(!V.length)return['',V];const x=use(s.slice(j,i),V);return[x,/^return\b/.test(x)?[]:V]};
+ const body=V=>{let o='';for(;;){ws();if(s[i]=='}')return[o,V];const r=stmt(V);if(r[0])o+=r[0]+'\n';V=r[1]}};
+ // 関数に分け、うしろ(呼ぶ側)から切る。呼ばれない関数はすてる
+ while(ws(),i<s.length){const j=i;while(s[i]!=';'&&s[i]!='{')i++;if(s[i]==';'){i++;P.push({x:s.slice(j,i)});continue}const n=/(\w+)\s*\(/.exec(s.slice(j,i))[1];P.push({n,h:s.slice(j,i),i,re:new RegExp('\\b'+n+'\\s*\\(')});skip('{','}')}
+ for(const p of P.slice().reverse())if(p.n){p.x='';if(need[p.n]){i=p.i+1;p.x=p.h+'{'+body([...need[p.n]])[0]+'}'}}
+ return P.map(p=>p.x).filter(Boolean).join('\n')}
+const MGV=MG.map((e,g)=>{const o=g?[]:[NaN,32,31.6,32.4];for(let v=g?MG[g-1]:-.4;v<Math.min(e,110);v+=.01){const w=Math.round(v*100)/100;if(mgOf(w)==g)o.push(w)}if(g==MG.length-1)o.push(1e6);return o});
+// 部屋の中の箱も2つに分ける。RM の材質は room1、ほかは room0 (ちがう組の箱は、頂点の所でつぶす)
+const RM=[3,6,7,8,9,12,17,21,27];{const[v,f]=SH.room,h=`const int RB=${RM.reduce((a,b)=>a|1<<b,0)};\n`,g=f.replace(/\bm==/g,'vM==');for(const q of[0,1])SH['room'+q]=[h+`const int RG=${q};\n`+v,cutSh(g,Array.from({length:32},(_,i)=>i).filter(i=>RM.includes(i)==q))];delete SH.room}
+const SOLID_VS=`layout(location=0)in vec3 aP;layout(location=1)in vec3 aN;layout(location=2)in vec2 aU;layout(location=3)in vec3 aC;layout(location=4)in float aM;
+out vec3 vP,vN,vC;out vec2 vU;flat out float vM;void main(){vP=aP;vN=aN;vC=aC;vU=aU;vM=aM;if(aM>35.5&&aM<36.5){/* 細い線: 遠くで点々にならない太さにする */float w=clamp(length(uCam-aP)*.0011-.02,0.,.055);vP+=(vec3(aN.z,0.,-aN.x)*-1.*aU.x+vec3(0.,1.,0.)*aU.y)*w;vM=5.;}gl_Position=uVP*vec4(vP,1.);}`;MG.forEach((e,g)=>{SH['solid'+g]=[SOLID_VS,cutSh(SOLID_FS,MGV[g])]});
 // 家・車 (インスタンス) iA=xyz+回転 iS=寸法+種 iC=色
 SH.inst=[`layout(location=0)in vec3 aP;layout(location=1)in vec3 aN;layout(location=2)in float aK;layout(location=5)in vec4 iA;layout(location=6)in vec4 iS;layout(location=7)in vec3 iC;
 out vec3 vP,vN,vC;out vec2 vU;flat out float vM;void main(){float c=cos(iA.w),s=sin(iA.w);vec3 p=aP*iS.xyz,n=normalize(aN/iS.xyz);p=vec3(c*p.x+s*p.z,p.y,-s*p.x+c*p.z);vN=vec3(c*n.x+s*n.z,n.y,-s*n.x+c*n.z);
-vP=p+iA.xyz;vC=iS.w>.5?(aK<.5?iC:aK<1.5?vec3(.02,.024,.028):aK<3.5?vec3(.022):aK<4.5?vec3(.62,.64,.65):aK<5.5?vec3(.30,.018,.016):vec3(.30,.31,.32)):aK<.5?vec3(.62,.58,.52)*(.75+.5*iC.g):iC;vU=vec2(dot(aP.xz,vec2(iS.x,iS.z)),p.y);vM=iS.w>.5?(aK<1.5?32.:aK>3.5&&aK<4.5?10.:5.):(aK<.5?1.:7.);gl_Position=uVP*vec4(vP,1.);}`,SOLID_FS];
+vP=p+iA.xyz;vC=iS.w>.5?(aK<.5?iC:aK<1.5?vec3(.02,.024,.028):aK<3.5?vec3(.022):aK<4.5?vec3(.62,.64,.65):aK<5.5?vec3(.30,.018,.016):vec3(.30,.31,.32)):aK<.5?vec3(.62,.58,.52)*(.75+.5*iC.g):iC;vU=vec2(dot(aP.xz,vec2(iS.x,iS.z)),p.y);vM=iS.w>.5?(aK<1.5?32.:aK>3.5&&aK<4.5?10.:5.):(aK<.5?1.:7.);gl_Position=uVP*vec4(vP,1.);}`,cutSh(SOLID_FS,[1,5,7,10,32])];
 // 木 iA=xyz+高さ iB=色+種(0丸 1円錐)
 SH.tree=[`layout(location=0)in vec3 aP;layout(location=1)in vec3 aN;layout(location=2)in float aK;layout(location=5)in vec4 iA;layout(location=6)in vec4 iB;
 out vec3 vP,vN,vC;out float vH,vR;void main(){float H=iA.w;float ph=fract(iA.x*.137+iA.z*.291)*6.28;vec3 p=aP;float c=cos(ph),s=sin(ph);p.xz=mat2(c,-s,s,c)*p.xz;vec3 n=aN;n.xz=mat2(c,-s,s,c)*n.xz;
