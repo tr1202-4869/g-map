@@ -57,7 +57,7 @@ class Game{
  runAI(o,dt){if(this.team()&&this.rescue(o,dt))return;const n=this.n,c=n.near(o.x,o.z,o.f,o.y),d=n.F0[c];o.near=d;const scared=d<(o.fl?46:32);
   if(scared){o.fl=true;o.sta=Math.max(0,o.sta-dt/9);let k=c,b=n.F1[c];for(let i=0;i<7;i++){let m=-1;for(let e=n.at[k];e<n.at[k+1];e++){const q=n.to[e];if(n.F1[q]<b){b=n.F1[q];m=q}}if(m<0)break;if(i>0&&(n.F[m]!=o.f||!n.lvl(m,o.y)||!n.clear(o.x,o.z,n.X[m],n.Z[m],.42,o.f)))break;k=m;if(n.F[m]!=o.f)break}
    const sp=this.L.run*o.sp*(.84+.24*o.sta)*(this.qr||1);if(k==c&&d<9){// 追いつめられたら、わきをすり抜ける
-     let q=null,m=1e9;for(const a of this.A)if(a.kind=='oni'){const e=Math.hypot(a.x-o.x,a.z-o.z)+Math.abs(a.y-o.y)*2;if(e<m){m=e;q=a}}if(q){const s=o.id%2?1:-1,ux=(o.x-q.x)/m,uz=(o.z-q.z)/m;o.hold=false;this.go(o,o.x+ux-uz*s*1.5,o.z+uz+ux*s*1.5,sp,dt,26);return}}
+     let q=null,m=1e9;for(const a of this.A)if(a.kind=='oni'){const e=Math.hypot(a.x-o.x,a.z-o.z)+Math.abs(a.y-o.y)*2;if(e<m){m=e;q=a}}if(q){m=m||1;const s=o.id%2?1:-1,ux=(o.x-q.x)/m,uz=(o.z-q.z)/m;o.hold=false;this.go(o,o.x+ux-uz*s*1.5,o.z+uz+ux*s*1.5,sp,dt,26);return}}
    o.hold=k==c;if(k==c)this.acc(o,0,0,14,dt);else this.go(o,n.X[k],n.Z[k],sp,dt,26);o.goal=null}
   else{o.fl=false;o.sta=Math.min(1,o.sta+dt/7);if(o.wait>0){o.wait-=dt;this.acc(o,0,0,12,dt);return}if(!o.goal||Math.hypot(o.goal[0]-o.x,o.goal[1]-o.z)<2){o.goal=this.far(o.x,o.z,12,55);o.path=null;o.wait=this.r()<.6?1+this.r()*3:0}o.ty=null;this.follow(o,...o.goal,this.mode=='walk'?1.9:3.4,dt,14)}}
  // 最後の助け: いろいろな向きに動こうとしても2.5秒ほど出られないときだけ、いちばん近い通り道まで歩く速さで出す

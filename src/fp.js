@@ -16,7 +16,7 @@ function fpCamera(dt){const m=G.me,n=S.nav,as=innerWidth/innerHeight,cut=cam.cut
  cam.by=cut||cam.by==null||m.lift?m.y:mix(cam.by,m.y,ease(14));FP.eh=mix(FP.eh,m.kind=='oni'?1.64:1.5,ease(6));
  const q=calm?0:cam.shake*=Math.exp(-dt*4),x=m.x,z=m.z,y=cam.by+FP.eh+(m.jy||0)*.9-FP.fall*.55+Math.sin(clock*61)*q*.03;
  if(state=='over'&&G.over&&G.over.by){const o=G.over.by,d=Math.hypot(o.x-x,o.z-z);if(d>.05){cam.yaw+=angd(Math.atan2(o.x-x,o.z-z),cam.yaw)*Math.min(1,dt*7);cam.pitch+=(-Math.atan2(o.y+1.75-y,Math.max(d,.8))-cam.pitch)*Math.min(1,dt*6)}}
- const a=fpYaw(),p=FP.bk?.02:cam.pitch,c=Math.cos(p);cam.eye=[x,y,z];cam.tgt=[x+Math.sin(a)*c*2,y-Math.sin(p)*2,z+Math.cos(a)*c*2];lens(m.f);cam.near=cam.b>=0?.08:n.wd(x,z,m.f)<1.8?.1:.2;
+ const a=fpYaw(),p=FP.bk?.02:cam.pitch,c=Math.cos(p);cam.eye=[x,y,z];cam.tgt=[x+Math.sin(a)*c*2,y-Math.sin(p)*2,z+Math.cos(a)*c*2];lens(m.f);cam.near=cam.in||n.wd(x,z,m.f)<1.8?.15:.25;
  // 速くふり向いても、木が欠けないように並べ直す
  if(Math.abs(angd(a,FP.sy))>.18){S.q=0;FP.sy=a}
  const f=(as>=1.4?62:as>=1?66:mix(84,72,clamp((as-.46)/.4,0,1)))+(calm?0:m.dash?2:0);cam.fov=cut?f:mix(cam.fov,f,Math.min(1,dt*7));cam.ik=null}
@@ -49,6 +49,6 @@ const TENT=(()=>{const B=IN.B.find(G=>G.man);return B?rotA(-122.4,-152.6,B.a):[0
 function walkTitle(){const w=mode=='walk';$('bwalk').setAttribute('aria-pressed',w);show('lvrow',!w);show('sprow',w);for(let i=0;i<3;i++)$('p'+i).setAttribute('aria-pressed',i==FP.place);if(w)put('bestline','鬼も時間制限もなし。好きなだけ歩けます。');fpView()}
 $('bwalk').addEventListener('click',()=>{mode='walk';best()});for(let i=0;i<3;i++)$('p'+i).addEventListener('click',()=>{FP.place=i;best()});
 // begin() のさいごに呼ぶ。視点をそろえ、散歩なら秒読みなしで始める
-function fpBegin(){FP.fall=0;FP.bk=false;FP.tv=0;FP.dl=null;FP.sy=9;if(fpOn())cam.pitch=0;fpView();fpLock();if(G.mode!='walk')return;if(!WALK[0].at)walkSpots();const[x,z,a]=WALK[FP.place].at,m=G.me;Object.assign(m,{x,z,f:0,vx:0,vz:0,yaw:a});S.nav.settle(m);cam.yaw=a;state='play';show('count',false);show('stick',true);say('自由に歩けます',1.8)}
+function fpBegin(){FP.fall=0;FP.bk=false;FP.tv=0;FP.dl=null;FP.sy=9;if(fpOn())cam.pitch=0;fpView();fpLock();if(G.mode!='walk')return;if(!WALK[0].at)walkSpots();const[x,z,a]=WALK[FP.place].at,m=G.me;Object.assign(m,{x,z,f:0,vx:0,vz:0,yaw:a});S.nav.settle(m);cam.yaw=a;state='play';show('count',false);show('stick',true);say('自由に歩けます。地図からワープ',2.4)}
 // ゆっくり歩き、ダッシュで小走り。つかれない
 function walkInput(i){if(G.mode!='walk')return i;G.me.sta=1;const k=i.dash?.78:.46;i.x*=k;i.z*=k;return i}

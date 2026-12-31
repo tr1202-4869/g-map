@@ -23,22 +23,24 @@ function polySD(arr,P,R,neg,g=GR0,b){/* b にも同じ形を書く (2度計算�
 const LOWH={leaf:1.27,box:.66,bush:1.5};
 function lowOnes(E,gy){const L=E.lo,N=L.length,H=new Float32Array(N).fill(-9),F=new Uint8Array(N),W=600,g=new Int32Array(W*W).fill(-1),nx=[],id=[],BB=[],at=(x,z)=>(z+600>>1)*W+(x+600>>1);
  L.forEach((P,i)=>{let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const[x,z]of P){a=Math.min(a,x);b=Math.min(b,z);c=Math.max(c,x);d=Math.max(d,z)}a-=.12;b-=.12;c+=.12;d+=.12;BB.push([a,b,c,d]);for(let z=Math.floor(b/2)*2;z<=d;z+=2)for(let x=Math.floor(a/2)*2;x<=c;x+=2){const k=at(x,z);nx.push(g[k]);id.push(i);g[k]=id.length-1}});
- const v=E.m.v,hit=(x,y,z,m)=>{if(!(Math.abs(x)<598&&Math.abs(z)<598))return;for(let e=g[at(Math.floor(x),Math.floor(z))];e>=0;e=nx[e]){const i=id[e],B=BB[i],k=m==25?1:m==36?4:2;if(y<=H[i]&&F[i]&k||x<B[0]||z<B[1]||x>B[2]||z>B[3])continue;const P=L[i];if(inPoly(x,z,P)||segD(x,z,[...P,P[0]])<.12){if(y>H[i])H[i]=y;F[i]|=k}}};
- for(let i=0;i<v.length;i+=36){const a=v[i],b=v[i+1],c=v[i+2],d=v[i+12],e=v[i+13],f=v[i+14],p=v[i+24],q=v[i+25],r=v[i+26],m=v[i+11];hit(a,b,c,m);hit(d,e,f,m);hit(p,q,r,m);hit((a+d+p)/3,(b+e+q)/3,(c+f+r)/3,m);hit((a+d)/2,(b+e)/2,(c+f)/2,m);hit((d+p)/2,(e+q)/2,(f+r)/2,m);hit((a+p)/2,(b+q)/2,(c+r)/2,m)}
+ const hit=(x,y,z,m)=>{if(!(Math.abs(x)<598&&Math.abs(z)<598))return;for(let e=g[at(Math.floor(x),Math.floor(z))];e>=0;e=nx[e]){const i=id[e],B=BB[i],k=m==25?1:m==36?4:2;if(y<=H[i]&&F[i]&k||x<B[0]||z<B[1]||x>B[2]||z>B[3])continue;const P=L[i];if(inPoly(x,z,P)||segD(x,z,[...P,P[0]])<.12){if(y>H[i])H[i]=y;F[i]|=k}}};
+ for(const v of E.m.v.parts?E.m.v.parts():[E.m.v])for(let i=0;i<v.length;i+=36){const a=v[i],b=v[i+1],c=v[i+2],d=v[i+12],e=v[i+13],f=v[i+14],p=v[i+24],q=v[i+25],r=v[i+26],m=v[i+11];hit(a,b,c,m);hit(d,e,f,m);hit(p,q,r,m);hit((a+d+p)/3,(b+e+q)/3,(c+f+r)/3,m);hit((a+d)/2,(b+e)/2,(c+f)/2,m);hit((d+p)/2,(e+q)/2,(f+r)/2,m);hit((a+p)/2,(b+q)/2,(c+r)/2,m)}
  return L.map((P,i)=>{if(!F[i]||F[i]&4)return false;const x=P.reduce((s,p)=>s+p[0],0)/P.length,z=P.reduce((s,p)=>s+p[1],0)/P.length;return H[i]-gy(x,z)<=(F[i]&1?LOWH.leaf:LOWH.box)})}
-function makeNav(maps,trees,carL){
+// 長い計算なので、とちゅうで休めるようにする (読みこみの画面が固まらない)。makeNav は続けて最後まで計算する
+function makeNav(...a){const g=makeNavG(...a);for(;;){const r=g.next();if(r.done)return r.value}}
+function*makeNavG(maps,trees,carL){
  const w0=new Float32Array(GW*GH).fill(5),w1=new Float32Array(GW*GH).fill(5),B=new Uint8Array(GW*GH),U=new Uint8Array(GW*GH),V=new Float32Array(GW*GH);
  for(const b of D.b)polySD(w0,b[4],5);const E=site(),gy=siteY();for(const P of E.hi)polySD(w0,P,4);
  IN.B.forEach((G,bi)=>{G.R.forEach((R,ri)=>{const P=G.poly[ri],xs=P.map(p=>p[0]),zs=P.map(p=>p[1]);for(let j=Math.max(0,Math.floor((Math.min(...zs)-GZ0)/GS));j<=Math.min(GH-1,(Math.max(...zs)-GZ0)/GS);j++)for(let i=Math.max(0,Math.floor((Math.min(...xs)-GX0)/GS));i<=Math.min(GW-1,(Math.max(...xs)-GX0)/GS);i++)if(inPoly(GX0+i*GS,GZ0+j*GS,P)){if(R.y0&&!B[j*GW+i])V[j*GW+i]=R.y0;if(!R.y0)V[j*GW+i]=0;B[j*GW+i]=bi+1;if(R.fl>1)U[j*GW+i]=1}});
   // 外階段の上は、建物の外でも2階として歩ける
   for(const e of G.ext||[])if(!e.f)for(const q of[e.r,e.s]){const P=[[q[0],q[1]],[q[2],q[1]],[q[2],q[3]],[q[0],q[3]]].map(p=>rotA(p[0],p[1],G.a)),xs=P.map(p=>p[0]),zs=P.map(p=>p[1]);for(let j=Math.floor((Math.min(...zs)-GZ0)/GS);j<=(Math.max(...zs)-GZ0)/GS+1;j++)for(let i=Math.floor((Math.min(...xs)-GX0)/GS);i<=(Math.max(...xs)-GX0)/GS+1;i++)if(inPoly(GX0+i*GS,GZ0+j*GS,P))U[j*GW+i]=1}
   if(!G.man&&G.nf<3)for(const[f,P]of G.wall)polySD(f?w1:w0,P,4)});
- const s0=w0.slice(),s1=w1.slice();for(const G of IN.B)if(!G.man&&G.nf<3)for(const[f,P]of G.furn)polySD(f?s1:s0,slim(P),3);
+ yield;const s0=w0.slice(),s1=w1.slice();for(const G of IN.B)if(!G.man&&G.nf<3)for(const[f,P]of G.furn)polySD(f?s1:s0,slim(P),3);
  // 机などに囲まれて出にくい小さなすき間をうめる [x,z,階,半径] (test/trap.js で見つけた所)
  const PLUG=[[68.7,-94.5,0,.45],[68.7,-94.5,1,.45],[12.4,-143.9,0,.5],[-143.95,-124.85,1,.3]];for(const[x,z,f,r]of PLUG)polySD(f?s1:s0,[[x-r,z-r],[x+r,z-r],[x+r,z+r],[x-r,z+r]],3);
  for(let k=0;k<U.length;k++)if(!U[k]){w1[k]=-clamp(Math.abs(w1[k]),.2,1);s1[k]=-clamp(Math.abs(s1[k]),.2,1)}
  for(const c of carL){const s=Math.sin(c[3]),k=Math.cos(c[3]);polySD(s0,[[-2.15,-.9],[2.15,-.9],[2.15,.9],[-2.15,.9]].map(([x,z])=>[c[0]+k*x+s*z,c[2]-s*x+k*z]),3)}
- const shL=P=>Math.max(...P.map((a,i)=>Math.hypot(P[(i+1)%P.length][0]-a[0],P[(i+1)%P.length][1]-a[1])));for(const s of D.sh)if(s[0]=='g'&&shL(s[2])>9)polySD(s0,s[2],3);const LO=lowOnes(E,gy);E.lo.forEach((P,i)=>{if(!LO[i])polySD(s0,P,3)});
+ const shL=P=>Math.max(...P.map((a,i)=>Math.hypot(P[(i+1)%P.length][0]-a[0],P[(i+1)%P.length][1]-a[1])));for(const s of D.sh)if(s[0]=='g'&&shL(s[2])>9)polySD(s0,s[2],3);yield;const LO=lowOnes(E,gy);yield;E.lo.forEach((P,i)=>{if(!LO[i])polySD(s0,P,3)});
  // 南西の橋のらんかん (world.js の buildSolids と同じ場所)
  {const an=Math.atan2(37,-19),n=[-Math.sin(an),Math.cos(an)],bx=(x,z,w,d,a)=>polySD(s0,[[-w,-d],[w,-d],[w,d],[-w,d]].map(([u,v])=>[x+(u*Math.cos(a)-v*Math.sin(a))/2,z+(u*Math.sin(a)+v*Math.cos(a))/2]),3);for(const[s,c]of[[-1,10],[1,5]])bx(-147.5+n[0]*s*6.4+Math.cos(an)*c/2,287.5+n[1]*s*6.4+Math.sin(an)*c/2,Math.hypot(19,37)+3-c,.5,an)}
  const disc=(x,z,r,R)=>{const i0=Math.max(0,Math.floor((x-R-GX0)/GS)),i1=Math.min(GW-1,Math.ceil((x+R-GX0)/GS)),j0=Math.max(0,Math.floor((z-R-GZ0)/GS)),j1=Math.min(GH-1,Math.ceil((z+R-GZ0)/GS));for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const d=Math.hypot(GX0+i*GS-x,GZ0+j*GS-z)-r,k=j*GW+i;if(d<s0[k])s0[k]=d}};
@@ -47,20 +49,22 @@ function makeNav(maps,trees,carL){
  const bush=t=>t[7]==3&&t[3]<=LOWH.bush;for(const t of trees)if(!bush(t))disc(t[0],t[2],t[7]==3?.5*t[3]:.024*t[3]+.12,3);
  disc(...FX,5.1,13);
  // 水面
+ yield;
  const wat=(i,j)=>!B[j*GW+i]&&maps.A[(clamp(Math.round((GZ0+j*GS+512)*2-.5),0,NT-1)*NT+clamp(Math.round((GX0+i*GS+512)*2-.5),0,NT-1))*4+2]>127;
  for(let j=1;j<GH-1;j++)for(let i=1;i<GW-1;i++)if(wat(i,j)){const k=j*GW+i;if(wat(i-1,j)&&wat(i+1,j)&&wat(i,j-1)&&wat(i,j+1)){s0[k]=Math.min(s0[k],-.6)}else disc(GX0+i*GS,GZ0+j*GS,.45,3)}
  polySD(s0,YARD,0,true);
   // j0: 跳んでいる人用。ここまでの物 (壁、柵、木、車、水) だけで、このあとの低い物は入らない
   const j0=s0.slice();E.lo.forEach((P,i)=>{if(LO[i])polySD(s0,P,3)});for(const t of trees)if(bush(t))disc(t[0],t[2],.5*t[3],3);
+ yield;
  // 技術棟と教育学部は、せまい通路も正しく通れるように細かいます目(25cm)を重ねる。3階から上はこのます目だけ
  const FG=IN.B.filter(G=>G.man||G.nf>2),GRS=FG.map(G=>{const b=G.bb,m=4,s=.25,x=Math.floor(b[0]-m),z=Math.floor(b[1]-m);return{G,x,z,s,w:Math.ceil((b[2]+m-x)/s)+1,h:Math.ceil((b[3]+m-z)/s)+1}}),NF=Math.max(2,...FG.map(G=>G.nf)),WA=[w0,w1],SA=[s0,s1];
  for(let f=2;f<NF;f++){WA.push([]);SA.push([])}for(const a of[...WA,...SA,j0])a.p=[];const SJ=f=>f?[WA[f],SA[f]]:[w0,s0,j0];
  {const sm=(a,X,Z)=>{const u=(X-GX0)/GS,v=(Z-GZ0)/GS,i=u|0,j=v|0,f=u-i,g=v-j,k=j*GW+i;return(a[k]*(1-f)+a[k+1]*f)*(1-g)+(a[k+GW]*(1-f)+a[k+GW+1]*f)*g};
   GRS.forEach((q,n)=>{const{x,z,s,w,h}=q;for(let f=0;f<Math.max(2,q.G.nf);f++)for(const a of SJ(f)){const p=new Float32Array(w*h).fill(f>1?3:5);if(!f)for(let j=0;j<h;j++)for(let i=0;i<w;i++)p[j*w+i]=sm(a,x+i*s,z+j*s);if(f==1)for(let j=0;j<h;j++)for(let i=0;i<w;i++){const X=x+i*s,Z=z+j*s,v=sm(a,X,Z),o=IN.B[B[Math.round((Z-GZ0)/GS)*GW+Math.round((X-GX0)/GS)]-1];/* となりの2階建ての壁や手すりは、そのまま残す */p[j*w+i]=v>0||o&&!o.man&&o.nf<3?v:5};a.p[n]=p}});
-  const two=(a,b,P,R,R2,f)=>{if(f<2)polySD(a,P,R,0,GR0,b.p.length?b:null);GRS.forEach((q,n)=>{if(a.p[n])polySD(a.p[n],P,R2,0,q,b.p[n])})};for(const G of FG){for(const[f,P]of G.wall){two(WA[f]||w0,SA[f]||s0,P,4,f>1?3:4,f);if(!f)two(j0,{p:[]},P,4,4,0)}for(const[f,P]of G.furn)two(SA[f]||s0,f?SA[f]:j0,P,3,3,f)}
+  const two=(a,b,P,R,R2,f)=>{if(f<2)polySD(a,P,R,0,GR0,b.p.length?b:null);GRS.forEach((q,n)=>{if(a.p[n])polySD(a.p[n],P,R2,0,q,b.p[n])})};for(const G of FG){yield;for(const[f,P]of G.wall){two(WA[f]||w0,SA[f]||s0,P,4,f>1?3:4,f);if(!f)two(j0,{p:[]},P,4,4,0)}for(const[f,P]of G.furn)two(SA[f]||s0,f?SA[f]:j0,P,3,3,f)}
   for(const[X,Z,f,r]of PLUG)if(f)GRS.forEach((q,n)=>polySD(s1.p[n],[[X-r,Z-r],[X+r,Z-r],[X+r,Z+r],[X-r,Z+r]],3,0,q));
   GRS.forEach((q,n)=>{const{x,z,s,w,h,G}=q;for(let f=1;f<Math.max(2,G.nf);f++)for(let j=0;j<h;j++)for(let i=0;i<w;i++){const X=x+i*s,Z=z+j*s;let ok;if(f==1)ok=U[Math.round((Z-GZ0)/GS)*GW+Math.round((X-GX0)/GS)];else{const p=rotA(X,Z,-G.a);ok=G.R.some(R=>R.fl>f&&p[0]>R.r[0]&&p[0]<R.r[2]&&p[1]>R.r[1]&&p[1]<R.r[3])||(G.ext||[]).some(e=>e.f==f&&[e.r,e.s].some(q=>p[0]>q[0]&&p[0]<q[2]&&p[1]>q[1]&&p[1]<q[3]))}if(!ok)for(const a of[WA[f].p[n],SA[f].p[n]])a[j*w+i]=-clamp(Math.abs(a[j*w+i]),.2,1)}})}
- const smp=(a,x,z)=>{for(let n=0;n<GRS.length;n++){const p=a.p[n];if(!p)continue;const q=GRS[n],u=(x-q.x)*4,v=(z-q.z)*4;if(u>0&&v>0&&u<q.w-1.01&&v<q.h-1.01){const W=q.w,i=u|0,j=v|0,f=u-i,g=v-j,k=j*W+i;return(p[k]*(1-f)+p[k+1]*f)*(1-g)+(p[k+W]*(1-f)+p[k+W+1]*f)*g}}if(!a.length)return-1;let u=(x-GX0)/GS,v=(z-GZ0)/GS;u=u<0?0:u>GW-1.001?GW-1.001:u;v=v<0?0:v>GH-1.001?GH-1.001:v;const i=u|0,j=v|0,f=u-i,g=v-j,k=j*GW+i;return(a[k]*(1-f)+a[k+1]*f)*(1-g)+(a[k+GW]*(1-f)+a[k+GW+1]*f)*g};
+ yield;const smp=(a,x,z)=>{for(let n=0;n<GRS.length;n++){const p=a.p[n];if(!p)continue;const q=GRS[n],u=(x-q.x)*4,v=(z-q.z)*4;if(u>0&&v>0&&u<q.w-1.01&&v<q.h-1.01){const W=q.w,i=u|0,j=v|0,f=u-i,g=v-j,k=j*W+i;return(p[k]*(1-f)+p[k+1]*f)*(1-g)+(p[k+W]*(1-f)+p[k+W+1]*f)*g}}if(!a.length)return-1;let u=(x-GX0)/GS,v=(z-GZ0)/GS;u=u<0?0:u>GW-1.001?GW-1.001:u;v=v<0?0:v>GH-1.001?GH-1.001:v;const i=u|0,j=v|0,f=u-i,g=v-j,k=j*GW+i;return(a[k]*(1-f)+a[k+1]*f)*(1-g)+(a[k+GW]*(1-f)+a[k+GW+1]*f)*g};
  const dist=(x,z,f=0)=>smp(SA[f]||s0,x,z),distJ=(x,z,f=0)=>smp(f?SA[f]||s0:j0,x,z),wd=(x,z,f=0)=>smp(WA[f]||w0,x,z);
  const bld=(x,z,f)=>{const i=Math.round((x-GX0)/GS),j=Math.round((z-GZ0)/GS);return i<0||j<0||i>=GW||j>=GH||f===0&&V[j*GW+i]?-1:B[j*GW+i]-1},ov=(x,z)=>V[Math.round((z-GZ0)/GS)*GW+Math.round((x-GX0)/GS)]||0;
  // 階段: その上にいれば [番号, 進み(m), よこの位置]。まっすぐな階段は1本、折り返し階段は3本(下、おどり場、上)に分けてある
@@ -76,20 +80,20 @@ function makeNav(maps,trees,carL){
  const clear=(ax,az,bx,bz,r=.5,f=0,jp)=>{const a=jp&&!f?j0:SA[f]||s0,L=Math.hypot(bx-ax,bz-az);if(L<.01)return true;const ux=(bx-ax)/L,uz=(bz-az)/L;let t=0;while(t<L){const d=smp(a,ax+ux*t,az+uz*t)-r;if(d<0)return false;t+=clamp(d,.25,2.4)}return smp(a,bx,bz)>=r};
  // --- 道さがしの点: 外は2mのます目、中は建物の向きにそろえた2mのます目 + ドア + 階段
  const X=[],Z=[],F=[],T=[],own=new Int32Array(NW*NH).fill(-1),YH=[];const add=(x,z,f,t)=>{X.push(x);Z.push(z);F.push(f);T.push(t);return X.length-1};
- for(let j=1;j<NH-1;j++)for(let i=1;i<NW-1;i++){const x=GX0+(i+.5)*NS,z=GZ0+(j+.5)*NS;if(bld(x,z,0)<0&&dist(x,z)>.72){own[j*NW+i]=add(x,z,0,0);continue}/* まん中がふさがっていたら、ますの中の空いた所をさがす (くさりと生けがきの間のような細い道) */let q=.55,u=null;for(const[a,c]of[[.6,0],[-.6,0],[0,.6],[0,-.6],[.6,.6],[-.6,.6],[.6,-.6],[-.6,-.6]]){if(bld(x+a,z+c,0)>=0)continue;const d=dist(x+a,z+c);if(d>q){q=d;u=[x+a,z+c]}}if(u)own[j*NW+i]=add(u[0],u[1],0,0)}
- const nOut=X.length,lnk=[];
- IN.B.forEach((G,bi)=>{for(let f=0;f<G.nf;f++){for(const R of G.R){if(f&&R.fl<=f||!f&&R.y0)continue;const q=R.r,nx=Math.max(1,Math.round((q[2]-q[0])/2)),nz=Math.max(1,Math.round((q[3]-q[1])/2));for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){let b=.56,bx=0,bz=0;for(let a=0;a<6;a++)for(let c=0;c<6;c++){const p=rotA(q[0]+(q[2]-q[0])*(i+(a+.5)/6)/nx,q[1]+(q[3]-q[1])*(j+(c+.5)/6)/nz,G.a),d=Math.min(dist(p[0],p[1],f),1.4)-.04*Math.hypot(a-2.5,c-2.5);if(d>b){b=d;bx=p[0];bz=p[1]}}if(b>.56&&!stair(bx,bz,f*FH)&&!G.evs.some(E=>{const e=rotA(bx,bz,-E.a);return e[0]>E.r[0]&&e[0]<E.r[2]+.2&&e[1]>E.r[1]&&e[1]<E.r[3]}))add(bx,bz,f,1)}}}
+ for(let j=1;j<NH-1;j++){if(j%24==0)yield;for(let i=1;i<NW-1;i++){const x=GX0+(i+.5)*NS,z=GZ0+(j+.5)*NS;if(bld(x,z,0)<0&&dist(x,z)>.72){own[j*NW+i]=add(x,z,0,0);continue}/* まん中がふさがっていたら、ますの中の空いた所をさがす (くさりと生けがきの間のような細い道) */let q=.55,u=null;for(const[a,c]of[[.6,0],[-.6,0],[0,.6],[0,-.6],[.6,.6],[-.6,.6],[.6,-.6],[-.6,-.6]]){if(bld(x+a,z+c,0)>=0)continue;const d=dist(x+a,z+c);if(d>q){q=d;u=[x+a,z+c]}}if(u)own[j*NW+i]=add(u[0],u[1],0,0)}}
+ yield;const nOut=X.length,lnk=[];
+ for(const G of IN.B){yield;for(let f=0;f<G.nf;f++){for(const R of G.R){if(f&&R.fl<=f||!f&&R.y0)continue;const q=R.r,nx=Math.max(1,Math.round((q[2]-q[0])/2)),nz=Math.max(1,Math.round((q[3]-q[1])/2));for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){let b=.56,bx=0,bz=0;for(let a=0;a<6;a++)for(let c=0;c<6;c++){const p=rotA(q[0]+(q[2]-q[0])*(i+(a+.5)/6)/nx,q[1]+(q[3]-q[1])*(j+(c+.5)/6)/nz,G.a),d=Math.min(dist(p[0],p[1],f),1.4)-.04*Math.hypot(a-2.5,c-2.5);if(d>b){b=d;bx=p[0];bz=p[1]}}if(b>.56&&!stair(bx,bz,f*FH)&&!G.evs.some(E=>{const e=rotA(bx,bz,-E.a);return e[0]>E.r[0]&&e[0]<E.r[2]+.2&&e[1]>E.r[1]&&e[1]<E.r[3]}))add(bx,bz,f,1)}}}
   for(const d of G.idoor)for(const s of[0,1.15,-1.15]){const x=d.p[0]+d.n[0]*s,z=d.p[1]+d.n[1]*s;if(dist(x,z,d.f)>.5)add(x,z,d.f,2)}
   for(const d of G.doors)for(const s of[0,1.2,-1.2,2.5,4]){const x=d.p[0]+d.n[0]*s,z=d.p[1]+d.n[1]*s,f=d.f||0;if(dist(x,z,f)>.5)add(x,z,f,2)}
   for(const e of G.ext||[])if(!e.f){const p=rotA((e.r[0]+e.r[2])/2,(e.r[1]+e.r[3])/2,G.a);if(dist(...p,1)>.5)add(...p,1,2);for(const o of e.q||[]){const p=rotA(...o,G.a);if(dist(...p)>.46)add(...p,0,2)}}
-  for(const q of G.pts||[]){const p=rotA(q[0],q[1],G.a);if(dist(...p,q[2])>.462){const i=add(...p,q[2],2);if(q[3])YH[i]=q[3]}}});
+  for(const q of G.pts||[]){const p=rotA(q[0],q[1],G.a);if(dist(...p,q[2])>.462){const i=add(...p,q[2],2);if(q[3])YH[i]=q[3]}}}
  for(const s of STAIRS){const pt=(q,f)=>{const i=add(s.o[0]+s.u[0]*q,s.o[1]+s.u[1]*q,f+(s.fb||0),3);if(IN.B[s.b].nf>2&&q>-.9&&q<s.L+.9)YH[i]=s.y0+(s.y1-s.y0)*clamp(q/s.L,0,1);return i};if(s.fl>0&&s.fl<s.L)lnk.push(s.L>5?[pt(3,0),pt(5,1),pt(-1,0),pt(1,0),pt(7,1),pt(9,1)]:[pt(.93,0),pt(s.L-.93,1)]);else for(const q of[-.8,.15*s.L,.475*s.L,.775*s.L,s.L+.4])pt(q,s.fl<0?1:0)}
  let N=X.length;const bk=Array.from({length:NF},()=>new Map()),bkey=(x,z)=>((z-GZ0)/NS|0)*NW+((x-GX0)/NS|0);for(let i=0;i<N;i++){const m=bk[F[i]],k=bkey(X[i],Z[i]);if(!m.has(k))m.set(k,[]);m.get(k).push(i)}
  const nb=Array.from({length:N},()=>[]);
- for(let j=1;j<NH-1;j++)for(let i=1;i<NW-1;i++){const a=own[j*NW+i];if(a<0)continue;for(const[p,q]of[[1,0],[0,1],[1,1],[-1,1]]){const b=own[(j+q)*NW+i+p];if(b<0||p&&q&&(own[j*NW+i+p]<0||own[(j+q)*NW+i]<0)||!clear(X[a],Z[a],X[b],Z[b],.46,0))continue;nb[a].push(b);nb[b].push(a)}}
- for(let i=nOut;i<N;i++){const cx=(X[i]-GX0)/NS|0,cz=(Z[i]-GZ0)/NS|0,m=bk[F[i]];for(let b=-2;b<3;b++)for(let a=-2;a<3;a++)for(const k of m.get((cz+b)*NW+cx+a)||[]){if(k>=i&&k>=nOut||k==i)continue;const d=Math.hypot(X[i]-X[k],Z[i]-Z[k]);if(d>4.1||YH[i]!=null&&YH[k]!=null&&Math.abs(YH[i]-YH[k])>1.3||!clear(X[i],Z[i],X[k],Z[k],.46,F[i]))continue;nb[i].push(k);nb[k].push(i)}}
+ for(let j=1;j<NH-1;j++){if(j%24==0)yield;for(let i=1;i<NW-1;i++){const a=own[j*NW+i];if(a<0)continue;for(const[p,q]of[[1,0],[0,1],[1,1],[-1,1]]){const b=own[(j+q)*NW+i+p];if(b<0||p&&q&&(own[j*NW+i+p]<0||own[(j+q)*NW+i]<0)||!clear(X[a],Z[a],X[b],Z[b],.46,0))continue;nb[a].push(b);nb[b].push(a)}}}
+ for(let i=nOut;i<N;i++){if(i%600==0)yield;const cx=(X[i]-GX0)/NS|0,cz=(Z[i]-GZ0)/NS|0,m=bk[F[i]];for(let b=-2;b<3;b++)for(let a=-2;a<3;a++)for(const k of m.get((cz+b)*NW+cx+a)||[]){if(k>=i&&k>=nOut||k==i)continue;const d=Math.hypot(X[i]-X[k],Z[i]-Z[k]);if(d>4.1||YH[i]!=null&&YH[k]!=null&&Math.abs(YH[i]-YH[k])>1.3||!clear(X[i],Z[i],X[k],Z[k],.46,F[i]))continue;nb[i].push(k);nb[k].push(i)}}
  for(const[a,b]of lnk){nb[a].push(b);nb[b].push(a)}
- // 行けない点を消して、つなぎ直す
+ yield;// 行けない点を消して、つなぎ直す
  {let s=0,bd=1e9;for(let i=0;i<nOut;i++){const d=Math.hypot(X[i]-START[0],Z[i]-START[1]);if(d<bd){bd=d;s=i}}const seen=new Int32Array(N).fill(-1),q=[s];seen[s]=0;while(q.length){const c=q.pop();for(const k of nb[c])if(seen[k]<0){seen[k]=0;q.push(k)}}let m=0;for(let i=0;i<N;i++)if(seen[i]==0)seen[i]=m++;
   const pk=a=>a.filter((_,i)=>seen[i]>=0);var gx=Float32Array.from(pk(X)),gz=Float32Array.from(pk(Z)),gf=Uint8Array.from(pk(F)),gt=Uint8Array.from(pk(T)),gh=pk(Array.from(X,(_,i)=>YH[i]??null)),at=new Int32Array(m+1),L2=pk(nb).map(l=>l.map(k=>seen[k]));var lost=N-m;N=m}
  let ne=0;for(let i=0;i<N;i++){at[i]=ne;ne+=L2[i].length}at[N]=ne;const to=new Int32Array(ne),wt=new Float32Array(ne),wi=new Uint8Array(ne);for(let i=0,k=0;i<N;i++)for(const b of L2[i]){to[k]=b;wt[k]=Math.hypot(gx[i]-gx[b],gz[i]-gz[b]);wi[k]=Math.max(1,Math.round(wt[k]*2.5));k++}

@@ -8,7 +8,10 @@ const keep=()=>{try{localStorage.setItem('onigokko:save',JSON.stringify(save));l
 let gl=null,S=null,G=null,mode='run',level=1,state='load',dead=false;
 const show=(id,v)=>{$(id).hidden=!v};
 const txt={};const put=(id,s)=>{if(txt[id]!==s){txt[id]=s;$(id).textContent=s}};
-function fail(m){dead=true;state='fail';show('load',true);show('loadbar',false);$('loadtext').textContent=m;show('breload',true)}
+// 読みこみがどこまで進んだか。ページごと落とされた時のために、この端末の中にだけ書いておき、次に開いた時に小さく出す (どこへも送らない)
+let ldP=-1,ldWas='';try{ldWas=localStorage.getItem('onigokko:load')||'';if(!/^\d{1,3}$/.test(ldWas))ldWas=''}catch(e){}
+const loadAt=q=>{const p=Math.round(q*100);if(p==ldP)return;ldP=p;$('loadat').textContent=`${p}% ・ 版 ${NETV}`+(ldWas?` ・ 前は ${ldWas}% で止まりました`:'');try{if(p<100)localStorage.setItem('onigokko:load',p);else localStorage.removeItem('onigokko:load')}catch(e){}};
+function fail(m){dead=true;state='fail';show('load',true);show('loadbar',false);$('loadtext').textContent=m;$('loadat').textContent=(ldP>=0&&ldP<100?`${ldP}% で止まりました ・ `:'')+`版 ${NETV}`+(fail.e?` ・ ${fail.e}`:'');show('breload',true)}
 $('breload').addEventListener('click',()=>location.reload());
 
 // ---------- 入力 ----------
@@ -90,7 +93,8 @@ function attractStep(dt){const n=S.nav,a=atk,T=a.T;const me=a.A[0];if(!a.P.lengt
  const s=Math.sin(me.yaw),c=Math.cos(me.yaw),p=innerHeight>innerWidth;const w=me.yaw+(calm?.5:.5*Math.sin(clock*.13)+.12);cam.ay=cam.ay==null?w:cam.ay+angd(w,cam.ay)*Math.min(1,dt*1.3);const D=p?7.6:7,ux=Math.sin(cam.ay),uz=Math.cos(cam.ay);const sh=p?0:2.1;const f=[uz*sh,-ux*sh];let F=D;for(let t=.5;t<=D;t+=.25)if(n.wd(me.x+ux*t,me.z+uz*t,me.f)<.45){F=Math.max(1.2,t-.3);break}
  a.D=cam.cut||!a.D||F<a.D?F:mix(a.D,F,Math.min(1,dt*2));const e=[me.x+ux*a.D,me.y+1.25+(1-ss(2,5,a.D))*.7,me.z+uz*a.D];cam.eye=e;cam.tgt=[me.x-s*1.2+f[0],me.y+(p?.85:1.5),me.z-c*1.2+f[1]];cam.fov=p?56:46;lens(me.f)}
 // 建物の中では近くまで映す
-function lens(f){const b=S.nav.bld(cam.eye[0],cam.eye[2],f);cam.b=b;cam.near=b>=0?.09:.3;cam.in=b>=0}
+// 戸口で中と外が何度も入れかわると、上の階や窓がちらつく。0.15秒つづいた時だけ、描く建物をかえる
+function lens(f){const b=S.nav.bld(cam.eye[0],cam.eye[2],f);if(cam.cut||cam.b==null||b==cam.b)cam.bt=clock;if(cam.cut||cam.b==null||clock-cam.bt>.15||clock<cam.bt){cam.b=b;cam.bt=clock}cam.near=b>=0?(S.nav.wd(cam.eye[0],cam.eye[2],f)>.3?.13:.09):.3;cam.in=b>=0}
 
 // ---------- カメラ ----------
 function camera(dt){if(carMe()&&!G.spec){carCamera(dt);return}if(fpOn()){fpCamera(dt);return}const m=G.me,n=S.nav;const port=innerHeight>innerWidth;const v=Math.hypot(m.vx,m.vz);
@@ -138,7 +142,7 @@ const LIFT0=IN.EV.map(E=>({E,y:0,f:0,to:null,door:0}));let lfS='';function liftG
 function liftHud(){const L=G.lift,on=!!(L&&L.me&&state=='play'&&!bigOn),s=on?L.E.nf+':'+L.f+'/'+L.to:'';if(s==lfS)return;lfS=s;show('lift',on);if(on)for(let i=0;i<7;i++){const b=$('lf'+i);b.hidden=i>=L.E.nf;b.classList.toggle('on',L.to==i);b.classList.toggle('here',L.to==null&&L.f==i)}}
 for(let i=0;i<7;i++)$('lf'+i).addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();liftGo(i)}),$('lf'+i).addEventListener('click',e=>{if(!e.detail)liftGo(i)});
 let lastN=null,plT=0,danger=0,coinK=0;
-function hud(dt){if(G.spec){vsWatchHud(dt);return}const g=G,left=Math.ceil(g.left);put('time',String(left));$('time').classList.toggle('last',left<=20);$('hud').classList.toggle('iced',!!g.me.ice&&g.rule=='ice');const sc=g.rule?ruleScore(g):g.vs?`${mode=='run'?'逃げる':'鬼'}　${g.units}単位`:mode=='run'?g.units+' 単位':`あと ${g.A.filter(a=>a.kind=='run').length} 人`;put('score',sc);plT-=dt;if(plT<=0){plT=.4;put('place',placeName(g.me))}
+function hud(dt){if(G.spec){vsWatchHud(dt);return}const g=G,left=Math.ceil(g.left);put('time',String(left));$('time').classList.toggle('last',left<=20);$('hud').classList.toggle('iced',!!g.me.ice&&g.rule=='ice');const sc=g.rule?ruleScore(g):g.vs?`${mode=='run'?'逃げる':'鬼'}　${g.units}単位`:mode=='run'?g.units+' 単位':`あと ${g.A.filter(a=>a.kind=='run'&&!a.conv).length} 人`;put('score',sc);plT-=dt;if(plT<=0){plT=.4;put('place',placeName(g.me))}
  put('windn','あと'+g.wind);if($('bwind').disabled!=(g.wind<=0))$('bwind').disabled=g.wind<=0;const st=g.me.sta.toFixed(2);if(txt.sta!=st){txt.sta=st;$('bdash').style.setProperty('--sta',st)}$('bdash').classList.toggle('tired',!!g.me.tired);$('bdash').classList.toggle('on',!!g.me.dash);
  let nd=99;if(mode=='run'&&!g.me.ice)for(const o of g.onis())if(!(o.stun>0))nd=Math.min(nd,Math.hypot(o.x-g.me.x,o.z-g.me.z)+(o.f!=g.me.f?9:0));danger+=((state=='play'?1-ss(4,20,nd):0)-danger)*Math.min(1,dt*5);const dv=(danger*(calm?.6:.62+.3*Math.sin(clock*9))).toFixed(2);if(txt.dv!=dv){txt.dv=dv;$('danger').style.opacity=dv}
  liftHud();if(mq++%3==0)minimap();arrows();extraHud();carHud();if(g.vs)vsHud()}
@@ -161,8 +165,11 @@ let stepPh=0;function steps(){const m=G.me;if(m.car||m.jy>0)return;const k=Math.
 let last=0,wT=0,trav=900,gustV=0,scale=0,cap=1,low=false,ms=0,msN=0,adj=0;
 function size(){const dp=devicePixelRatio||1;cap=Math.min(dp,low?1.5:1.75);if(!scale)scale=Math.min(cap,low?1.25:1.5);scale=Math.min(scale,cap);const w=Math.max(1,Math.round(cv.clientWidth*scale)),h=Math.max(1,Math.round(cv.clientHeight*scale));if(cv.width!=w||cv.height!=h){cv.width=w;cv.height=h}}
 // 重ければ画質を下げ、軽ければ戻す
-function tune(raw){if(raw>.25)return;ms+=raw;msN++;if(ms<1.2)return;const f=ms/msN*1000;ms=0;msN=0;if(f>23&&scale>.62){scale=Math.max(.6,scale*(f>34?.75:.87));adj=clock;size()}else if(f<17.5&&scale<cap&&clock-adj>9){scale=Math.min(cap,scale*1.08);adj=clock;size()}}
+let pz='';
+function tune(raw){/* 0.8秒より長い間は、画面がかくれていた時 (Chrome は1秒に1こまにする) */if(raw>.8||state=='pause')return;ms+=raw;msN++;if(ms<1.2)return;const f=ms/msN*1000;ms=0;msN=0;if(f>23&&scale>.62){scale=Math.max(.6,scale*(f>34?.75:.87));adj=clock;size()}else if(f<17.5&&scale<cap&&clock-adj>9){scale=Math.min(cap,scale*1.08);adj=clock;size()}}
 function frame(now){if(dead)return;requestAnimationFrame(frame);if(state=='load'){loadStep();last=now;return}const raw=last?(now-last)/1000:0;last=now;const dt=clamp(raw,0,.05);if(gl.isContextLost())return;if(VS)vsFrame();if(cv.width!=Math.round(cv.clientWidth*scale)||cv.height!=Math.round(cv.clientHeight*scale))size();tune(raw);
+ // 休みの間は、1回描いたら、大きさがかわるまで描き直さない
+ if(state=='pause'){const k=cv.width+'x'+cv.height;if(pz==k)return;pz=k}else pz='';
  if(state!='pause'){clock+=dt;wT+=dt;
   if(sayT>0&&(sayT-=dt)<=0)$('say').classList.remove('on');
   if(state=='title')attractStep(dt);
@@ -175,8 +182,8 @@ function frame(now){if(dead)return;requestAnimationFrame(frame);if(state=='load'
  drawParts(state=='pause'?0:dt);actors(state=='pause'?0:dt);carView(state=='pause'?0:dt);tktStep(state=='pause'?0:dt);misDraw();const m=G?G.me:atk?atk.A[0]:{x:0,z:0};S.render(cv.width,cv.height,cam,{t:wT,w,travel:trav,dust:gustV*.35,flash:0,cloud:clock*2,leaves:cam.in?0:gustV*3400,focus:[m.x,fpOn()?0:1,m.z],lod:low?45:70,tuft:scale<.75||cam.in?0:1,streak:0,act:G?G.A:atk?atk.A:[],lifts:G?G.lifts:LIFT0,dt:state=='pause'?0:dt});if(state!='pause')cam.cut=false}
 let goT=0;
 // ---------- 読みこみ ----------
-let gen=null,ls=0;function loadStep(){try{if(!gen){if(ls++<2)return;gl=cv.getContext('webgl2',{antialias:true,alpha:false,stencil:true,powerPreference:'high-performance'});if(!gl){fail('この端末のブラウザでは3Dの画面を出せませんでした。');return}size();gen=createScene(gl,{low})}const r=gen.next();if(!r.done)$('loadfill').style.transform=`scaleX(${r.value})`;else{S=r.value;mapBase();show('load',false);menu();vsAuto();window.oni={get G(){return G},get S(){return S},get state(){return state},cam}}}catch(e){console.error(e);fail('読みこみに失敗しました。もう一度ためしてください。')}}
-low=touchy&&Math.min(screen.width,screen.height)<700;
+let gen=null,ls=0,ldE=0;function loadStep(){try{if(!gen){if(ls++<2)return;gl=cv.getContext('webgl2',{antialias:!low,alpha:false,stencil:true,powerPreference:'high-performance'});if(!gl){fail('この端末のブラウザでは3Dの画面を出せませんでした。');return}size();loadAt(0);gen=createScene(gl,{low})}/* 短い計算は、1こまに40ミリ秒までまとめて進める。マイナスの数は「待ち」なので、すぐに休む */const t0=performance.now(),mx=ldE&&t0-ldE>300?400:40;/* 画面がかくれていて1秒に1こまの時は、1こまで多く進める */let r;do r=gen.next();while(!r.done&&r.value>=0&&performance.now()-t0<mx);ldE=performance.now();if(!r.done){$('loadfill').style.transform=`scaleX(${Math.abs(r.value)})`;loadAt(Math.abs(r.value))}else{S=r.value;gen=null;mapBase();S.maps.B=S.maps.C=null;/* 地図の絵にだけ使う */loadAt(1);show('load',false);menu();vsAuto();window.oni={get G(){return G},get S(){return S},get state(){return state},cam}}}catch(e){console.error(e);fail.e=String(e&&e.message||e).slice(0,90);fail('読みこみに失敗しました。もう一度ためしてください。')}}
+/* 前に読みこみの途中で落ちた端末では、軽い絵にして開く */low=touchy&&(Math.min(screen.width,screen.height)<700||!!ldWas);
 cv.addEventListener('webglcontextlost',e=>{e.preventDefault();fail('画面の描画が止まりました。読みこみ直すと、また遊べます。')});
 addEventListener('resize',()=>{if(gl&&S)size()});
 Promise.race([document.fonts?Promise.all([document.fonts.load('84px "Dela Gothic One"','単位風図書館'),document.fonts.load('700 16px "Zen Kaku Gothic New"','単位')]):0,new Promise(r=>setTimeout(r,4000))]).then(()=>{const t=()=>{if(S)S.redrawAtlas();else if(!dead)setTimeout(t,200)};t()}).catch(()=>{});
