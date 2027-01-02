@@ -275,8 +275,8 @@ body:not(.pc) #bvspc{display:none}
    <div class="pick two" role="group" aria-label="視点">
     <button id="vtp" type="button" aria-pressed="true">いつもの視点</button><button id="vfp" type="button" aria-pressed="false">一人称視点</button>
    </div>
-   <div class="pick two" role="group" aria-label="キャラ">
-    <button type="button" data-ch="0" aria-pressed="true">いつもの</button><button type="button" data-ch="1" aria-pressed="false">ポロシャツ</button><button type="button" data-ch="2" aria-pressed="false">パーカー</button><button type="button" data-ch="3" aria-pressed="false">チェック</button>
+   <div class="pick three" role="group" aria-label="キャラ">
+    <button type="button" data-ch="0" aria-pressed="true">いつもの</button><button type="button" data-ch="1" aria-pressed="false">ポロシャツ</button><button type="button" data-ch="2" aria-pressed="false">パーカー</button><button type="button" data-ch="3" aria-pressed="false">チェック</button><button type="button" data-ch="4" aria-pressed="false">セーター</button><button type="button" data-ch="5" aria-pressed="false">白パーカー</button>
    </div>
    <p id="bestline"></p>
    <div id="gorow"><button id="bstart" class="go" type="button">はじめる</button>
@@ -291,7 +291,7 @@ body:not(.pc) #bvspc{display:none}
     <h2>ミッション</h2><ul><li>ひとりで逃げるときに出る。決まった場所の荷物を取って、別の建物へ運ぶと20単位。はじめは正門から技術棟まで。運んでいるあいだは少し遅い。</li></ul>
     <h2>鬼になる</h2><ul><li>時間のうちに8人みんなつかまえたら勝ち。つかまえた学生は鬼になって手伝う。</li></ul>
     <h2>建物の中</h2><ul><li>オレンジの点が入口。扉は近づくと開く。階段で上の階へ行ける。</li><li>教育学部と全学共通教育にはエレベーターがある。戸の前に立つと来るので、中に入って行きたい階を押す(キーボードは1〜7)。鬼も乗ってくることがある。</li></ul>
-    <h2>キャラ</h2><ul><li>ポロシャツ、パーカー、チェック（チェックのシャツ）をえらぶと、逃げる側でも鬼でもその人で遊べる。鬼のときは角と、とら柄の腰巻きが付く。</li><li>ひとりで遊ぶときは、ほかの1人が相手の役で出てくる。</li></ul>
+    <h2>キャラ</h2><ul><li>ポロシャツ、パーカー、チェック（チェックのシャツ）、セーター、白パーカーをえらぶと、逃げる側でも鬼でもその人で遊べる。鬼のときは角と、とら柄の腰巻きが付く。</li><li>ひとりで遊ぶときは、ほかの1人が相手の役で出てくる。</li></ul>
     <h2>散歩</h2><ul><li>鬼も時間制限もない。歩きはじめる場所をえらんで、外も建物の中も自由に歩ける。地図をひらいて名前のある建物を押すと、その入口の前へワープする。終わるときは休けいからタイトルへ。</li></ul>
     <h2>視点</h2><ul><li>始める前のボタンか、遊んでいるあいだの目のマークで、一人称視点といつもの視点を切りかえられる。</li><li>一人称視点では、うしろの鬼や壁のむこうの鬼は赤い矢印で分かる。「うしろ」を押しているあいだは、ふり返って見られる。</li></ul>
     <h2>車と駐禁</h2><ul><li>技術棟の西の庭に黒い車が1台ある。そばで「乗る」（<kbd>R</kbd>）を押すと運転できて、走るより速い。燃料は乗って25秒ぶんで、おりている間にもどる。</li><li>乗っている間は単位を拾えず、突風も使えず、つかまえることも助けることもできない。鬼が車にさわると、乗っている学生はつかまる。</li><li>道に止めて離れると、6〜20秒のどこかで駐禁を切られて、持っている単位を4〜10没収される。もどって乗ればまにあう。単位がなければ車輪止めが15秒付く。白い線の駐車場に止めれば切られない。</li></ul>
@@ -307,8 +307,8 @@ body:not(.pc) #bvspc{display:none}
  <div id="vs" class="cover" hidden><div class="board"><h2>友だちと対戦</h2>
   <div id="vshome">
    <label>名前（8文字まで）<input id="vsname" type="text" maxlength="8" autocomplete="nickname" placeholder="ななし"></label>
-   <div class="pick two" role="group" aria-label="キャラ">
-    <button type="button" data-ch="0" aria-pressed="true">いつもの</button><button type="button" data-ch="1" aria-pressed="false">ポロシャツ</button><button type="button" data-ch="2" aria-pressed="false">パーカー</button><button type="button" data-ch="3" aria-pressed="false">チェック</button>
+   <div class="pick three" role="group" aria-label="キャラ">
+    <button type="button" data-ch="0" aria-pressed="true">いつもの</button><button type="button" data-ch="1" aria-pressed="false">ポロシャツ</button><button type="button" data-ch="2" aria-pressed="false">パーカー</button><button type="button" data-ch="3" aria-pressed="false">チェック</button><button type="button" data-ch="4" aria-pressed="false">セーター</button><button type="button" data-ch="5" aria-pressed="false">白パーカー</button>
    </div>
    <button id="bvsmake" class="go" type="button">部屋を作る</button>
    <button id="bvspc" class="sub" type="button">このPCをサーバーにする<small>試合を動かして、大きく映す役。4人は別の端末から入る</small></button>
