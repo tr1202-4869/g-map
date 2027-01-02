@@ -24,12 +24,17 @@ function phPose(q,J,out){const{ph,r,re,ch,fall}=q,s=Math.sin(ph),c=Math.cos(ph),
   for(let i=0;i<3;i++){const a=P[i*4],b2=P[i*4+1],d=P[i*4+2];g[i*4]=a*M[0]+b2*M[3]+d*M[6];g[i*4+1]=a*M[1]+b2*M[4]+d*M[7];g[i*4+2]=a*M[2]+b2*M[5]+d*M[8];g[i*4+3]=a*t[0]+b2*t[1]+d*t[2]+P[i*4+3]}
   for(let i=0;i<3;i++){const e=j*12+i*4;out[e]=g[i*4];out[e+1]=g[i*4+1];out[e+2]=g[i*4+2];out[e+3]=g[i*4+3]-g[i*4]*J[j][0]-g[i*4+1]*J[j][1]-g[i*4+2]*J[j][2]}}
  return out}
-function makePeople(gl,low){const o={list:[],m:[],ok:k=>!!(o.m[k-1]&&o.m[k-1].t)},B=new Float32Array(168);
- PDATA.forEach((D,i)=>{const s=atob(D.m),u=new Uint8Array(s.length);for(let k=0;k<s.length;k++)u[k]=s.charCodeAt(k);const v=gl.createVertexArray(),n=D.vn*22;gl.bindVertexArray(v);
+// 圧縮した形をもとの並び (頂点1つ22バイト、そのあと番号) にもどす
+function phMesh(D){const V=D.vn,I=D.i[0]+D.i[1]+D.i[2],n=V*22,z=inflate(b64(D.m),n+I*2),u=new Uint8Array(n+I*2);let p=0;
+ const w=(o,st,c)=>{for(let k=0,a=0;k<c;k++,o+=st){const q=z[p+k]|z[p+c+k]<<8;a=a+((q>>1)^-(q&1))&65535;u[o]=a;u[o+1]=a>>8}p+=c*2};
+ for(const c of[0,2,4,14,16])w(c,22,V);for(const c of[6,7,8,9,10,11,12,13,18,19,20,21]){for(let k=0,a=0;k<V;k++){a=a+z[p+k]&255;u[k*22+c]=a}p+=V}w(n,2,I);return u}
+// 人の形と絵は、その人が初めて出てくるときに読みこむ (使わない人の分のメモリーを取らない)
+function makePeople(gl,low){const o={list:[],m:[],ok:k=>{if(!o.m[k-1]&&PDATA[k-1])load(PDATA[k-1],k-1);return!!(o.m[k-1]&&o.m[k-1].t)}},B=new Float32Array(168);
+ const load=(D,i)=>{const u=phMesh(D),v=gl.createVertexArray(),n=D.vn*22;gl.bindVertexArray(v);
   gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,u.subarray(0,n),gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,u.subarray(n),gl.STATIC_DRAW);
   for(const[l,c,t,z,a]of[[0,3,gl.UNSIGNED_SHORT,true,0],[3,4,gl.UNSIGNED_BYTE,false,6],[4,4,gl.UNSIGNED_BYTE,true,10],[2,2,gl.UNSIGNED_SHORT,true,14],[1,3,gl.BYTE,true,18]]){gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,c,t,z,22,a)}gl.bindVertexArray(null);
   const M=o.m[i]={D,v,t:null,nb:D.i[0]+D.i[1],no:D.i[2]},im=new Image();im.onload=()=>{if(gl.isContextLost())return;let q=im;if(low){q=document.createElement('canvas');q.width=1024;q.height=512;q.getContext('2d').drawImage(im,0,0,1024,512)}
-   const t=gl.createTexture();gl.activeTexture(gl.TEXTURE9);gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,q);gl.generateMipmap(gl.TEXTURE_2D);for(const[a,b]of[[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]])gl.texParameteri(gl.TEXTURE_2D,a,b);const x=gl.getExtension('EXT_texture_filter_anisotropic');if(x)gl.texParameterf(gl.TEXTURE_2D,0x84FE,4);M.t=t};im.src=D.t});
+   const t=gl.createTexture();gl.activeTexture(gl.TEXTURE9);gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,q);gl.generateMipmap(gl.TEXTURE_2D);for(const[a,b]of[[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]])gl.texParameteri(gl.TEXTURE_2D,a,b);const x=gl.getExtension('EXT_texture_filter_anisotropic');if(x)gl.texParameterf(gl.TEXTURE_2D,0x84FE,4);M.t=t};im.src=D.t};
  // P=set() が返すプログラム shad=足もとの影
  o.draw=(P,shad)=>{const U=n=>n in P.u?P.u[n]:(P.u[n]=gl.getUniformLocation(P.p,n));if(!shad){gl.activeTexture(gl.TEXTURE9);gl.uniform1i(U('uPh'),9)}
   for(const q of o.list){if(q.hid&&!shad)continue;const M=o.m[q.k-1];if(!M||!M.t)continue;gl.uniform4fv(U('uBn'),phPose(q,M.D.J,B));gl.uniform3fv(U('uLo'),M.D.lo);gl.uniform3fv(U('uHi'),M.D.hi);gl.uniform1f(U('uIn'),q.ins?1:0);if(shad)gl.uniform1f(U('uY'),q.y);else{gl.uniform1f(U('uOni'),q.oni?1:0);gl.bindTexture(gl.TEXTURE_2D,M.t)}
