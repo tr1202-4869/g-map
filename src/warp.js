@@ -5,7 +5,9 @@
 const WP={L:null,s:null,id:null,x:0,y:0,on:false,rl:false,lab:[]};
 const WMSG=['押すと閉じる（試合は続いています）','名前のある建物を押すとワープ　ほかは閉じる'];
 // おもな入口。建物の向きの座標 (interior.js の D と同じ)。近くに戸がなければ、広い戸から順に使う
-const WDOOR={lib:[-23.3,47.6],hall:[7.4,6],gym:[64,-210],edu:[-83.7,-50.8],tech:[-122.4,-152.6],gen:[38.4,-57.6],reg:[-19.6,-78.2],eng:[87,5],agr:[80.7,144],union:[-38.8,122.4],din2:[73.4,-120.4],gym2:[22.5,-193.4],mus:[-93.6,-223.9],kyo:[-90.1,-39.95],toku:[-149.8,-7.4],fto:[30.5,-231.5],nurW:[-157,-295.8],nurE:[-53.6,-294.2],mini:[9.6,245.1],kenA:[198.3,-36.6],kenB:[212.8,-50.5],joho:[150.25,91.2]};
+const WDOOR={lib:[-23.3,47.6],hall:[10.9,4.3],gym:[64,-210],edu:[-83.7,-50.8],tech:[-122.4,-152.6],gen:[38.4,-57.6],reg:[-19.6,-78.2],eng:[87,5],agr:[80.7,144],union:[-38.8,122.4],din2:[73.4,-120.4],gym2:[22.5,-193.4],mus:[-93.6,-223.9],kyo:[-90.1,-39.95],toku:[-149.8,-7.4],fto:[30.5,-231.5],nurW:[-157,-295.8],nurE:[-53.6,-294.2],mini:[9.6,245.1],kenA:[198.3,-36.6],kenB:[212.8,-50.5],joho:[150.25,91.2]};
+// 戸の正面にまっすぐ立てない建物: 立つ所と、見る所 (建物の向きの座標)。講堂は、角のガラスの部屋のすきまを通って戸へ行く
+const WAT={hall:[14.7,12.3,10.8,4.3]};
 const warpOn=()=>!!G&&G.mode=='walk'&&!G.vs&&!G.spec;
 // 行き先: 名前のある建物ぜんぶと、地図に名前のある場所。c は名前の中心、P は形、r は形のない場所の大きさ
 function warpList(){if(WP.L)return WP.L;const T=IN.B.map(B=>({n:B.n,B,c:[(B.bb[0]+B.bb[2])/2,(B.bb[1]+B.bb[3])/2],P:B.poly}));
@@ -21,6 +23,7 @@ function warpDoor(d){const n=S.nav,X=(s,t)=>[d.p[0]+d.n[0]*s-d.n[1]*t,d.p[1]+d.n
 function warpNear(t){const n=S.nav,[cx,cz]=t.g||t.c,L=[];for(let i=0;i<n.N;i++)if(!n.F[i]){const d=Math.hypot(n.X[i]-cx,n.Z[i]-cz);if(d<90)L.push([d,i])}L.sort((a,b)=>a[0]-b[0]);
  for(const[d,i]of L){const x=n.X[i],z=n.Z[i];if(d>2&&warpFit(x,z,.8)&&warpWay(x,z))return[x,z,Math.atan2(t.c[0]-x,t.c[1]-z)]}return null}
 function warpAt(t){const B=t.B;if(t.n=='丸池')return[...START,Math.atan2(FX[0]-START[0],FX[1]-START[1])];if(t.n=='OKBプラザ')t.g=okb(-14.5,17.5);if(!B)return warpNear(t);
+ const g=WAT[B.b.k];if(g){const a=rotA(g[0],g[1],B.a),b=rotA(g[2],g[3],B.a);if(warpFit(...a,.8)&&S.nav.clear(...a,...b,.3,0)&&warpWay(...a))return[...a,Math.atan2(b[0]-a[0],b[1]-a[1])]}
  const w=WDOOR[B.b.k],p=w&&rotA(w[0],w[1],B.a),k=d=>p&&Math.hypot(d.p[0]-p[0],d.p[1]-p[1])<3?99:d.w||1;for(const d of B.doors.filter(d=>!d.f).sort((a,b)=>k(b)-k(a))){const q=warpDoor(d);if(q)return q}return warpNear(t)}
 // 行く。車に乗っていれば車はその場に置き、エレベーターや2階にいても、外の地面に立つ
 function warpGo(t){const m=G.me,at=warpAt(t);if(!at||state!='play')return false;const n=S.nav,car=!!m.car;if(car){G.rideOff(m);const e=G.ev[G.ev.length-1];if(e&&e[0]=='car'&&e[1]=='off')G.ev.pop()}
